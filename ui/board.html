@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DX 报点</title>
+  <link rel="stylesheet" href="board.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="title">DX 报点 <span class="sub" id="callTag">—</span></div>
+      <div class="summary" id="summary"></div>
+      <button id="refreshBtn" title="重连报点源并重读日志">刷新</button>
+    </header>
+
+    <div class="statusline" id="statusline">连接中…</div>
+
+    <div class="controls">
+      <div class="tabs">
+        <button data-tab="targets" id="tabTargets" class="active">未通 DXCC <span id="countTargets">0</span></button>
+        <button data-tab="spots" id="tabSpots">全部报点 <span id="countSpots">0</span></button>
+      </div>
+      <label class="chk"><input type="checkbox" id="onlyNew" checked /> 只看新目标</label>
+      <select id="bandFilter"><option value="">全部波段</option></select>
+      <select id="modeFilter"><option value="">全部模式</option></select>
+    </div>
+
+    <main id="content"></main>
+    <footer id="footer"></footer>
+  </div>
+  <div id="toast" class="toast" hidden></div>
+  <script src="board.js"></script>
+</body>
+</html>
