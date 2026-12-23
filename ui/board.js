@@ -15,6 +15,7 @@ const el = {
   onlyNew: $('onlyNew'),
   bandFilter: $('bandFilter'),
   modeFilter: $('modeFilter'),
+  callSearch: $('callSearch'),
   refreshBtn: $('refreshBtn'),
   toast: $('toast'),
 };
@@ -157,25 +158,23 @@ function renderModeOptions() {
 
 function lookupLinks(call) {
   const c = encodeURIComponent(call);
-  return `<a class="lookup-link" href="https://www.qrz.com/db/${c}" target="_blank" rel="noopener noreferrer" title="QRZ 查询 ${esc(call)}">QRZ</a>`
-    + `<a class="lookup-link" href="https://www.hamqth.com/${c}" target="_blank" rel="noopener noreferrer" title="HamQTH 查询 ${esc(call)}">HamQTH</a>`
-    + `<a class="lookup-link" href="https://clublog.org/logsearch/${c}" target="_blank" rel="noopener noreferrer" title="Club Log 查询 ${esc(call)}">ClubLog</a>`
-    + `<a class="lookup-link" href="https://www.eqsl.cc/qslcard/Index.cfm" data-eqsl="${esc(call)}" title="eQSL 查询 ${esc(call)}">eQSL</a>`;
+  return `<a class="lookup-link" href="https://www.qrz.com/db/${c}" title="QRZ 查询 ${esc(call)}">QRZ</a>`
+    + `<a class="lookup-link" href="https://www.hamqth.com/${c}" title="HamQTH 查询 ${esc(call)}">HamQTH</a>`
+    + `<a class="lookup-link" href="https://clublog.org/logsearch/${c}" title="Club Log 查询 ${esc(call)}">ClubLog</a>`
+    + `<a class="lookup-link" href="https://www.eqsl.cc/Member.cfm?${c}" title="eQSL 查询 ${esc(call)}">eQSL</a>`;
 }
 
-function openEqsl(call) {
-  const form = document.createElement('form');
-  form.method = 'POST';
-  form.action = 'https://www.eqsl.cc/Member.cfm';
-  form.target = '_blank';
-  const input = document.createElement('input');
-  input.type = 'hidden';
-  input.name = 'Callsign';
-  input.value = call;
-  form.appendChild(input);
-  document.body.appendChild(form);
-  form.submit();
-  form.remove();
+function openExternal(url) {
+  const bridge = window.tx5dr;
+  if (bridge && typeof bridge.openExternal === 'function') {
+    bridge.openExternal(url);
+    return;
+  }
+  window.open(url, '_blank', 'noopener');
+}
+
+function callMatches(call, q) {
+  return !q || String(call || '').toUpperCase().includes(q);
 }
 
 function qsyRowHtml(s) {
@@ -202,18 +201,21 @@ function qsyRowHtml(s) {
 function renderTargets() {
   const bandFilter = el.bandFilter.value;
   const modeFilter = el.modeFilter.value;
+  const q = el.callSearch.value.trim().toUpperCase();
   const targets = state.targets.map((t) => {
     let spots = t.spots;
     if (bandFilter) spots = spots.filter((s) => s.band === bandFilter);
     if (modeFilter) spots = spots.filter((s) => String(s.mode || '').toUpperCase() === modeFilter);
-    if ((bandFilter || modeFilter) && !spots.length) return null;
+    if (q) spots = spots.filter((s) => callMatches(s.call, q));
+    if ((bandFilter || modeFilter || q) && !spots.length) return null;
     return { ...t, spots };
   }).filter(Boolean);
   if (!targets.length) {
     const hints = [];
     if (!state.worked.loaded) hints.push('日志尚未读取成功');
     if (!state.worked.total) hints.push('日志里还没有 QSO');
-    if (state.sources.cluster.enabled === false && state.sources.rbn.enabled === false && state.sources.pskr.enabled === false) hints.push('三个报点源都关闭了');
+    if (q) hints.push(`没有呼号包含 ${q} 的未通报点`);
+    else if (state.sources.cluster.enabled === false && state.sources.rbn.enabled === false && state.sources.pskr.enabled === false) hints.push('三个报点源都关闭了');
     else if (state.summary.spotCount === 0) hints.push('尚未收到报点（可等待几秒或点右上角刷新）');
     else hints.push('当前报点都属于已通 DXCC / 已通波段');
     el.content.innerHTML = `<div class="empty">当前没有可补的未通 DXCC 报点<div style="margin-top:4px;font-size:11px">${hints.map(esc).join(' · ')}</div></div>`;
@@ -246,15 +248,19 @@ function renderTargets() {
 function renderSpots() {
   const bandFilter = el.bandFilter.value;
   const modeFilter = el.modeFilter.value;
+  const q = el.callSearch.value.trim().toUpperCase();
   const onlyNew = el.onlyNew.checked;
   let list = state.spots;
   if (bandFilter) list = list.filter((s) => s.band === bandFilter);
   if (modeFilter) list = list.filter((s) => String(s.mode || '').toUpperCase() === modeFilter);
+  if (q) list = list.filter((s) => callMatches(s.call, q));
   if (onlyNew) list = list.filter((s) => s.newDxcc || s.newBand);
   if (!list.length) {
-    const hint = onlyNew
-      ? '没有符合条件的新目标报点；取消「只看新目标」可查看全部报点'
-      : '当前没有报点';
+    const hint = q
+      ? `没有呼号包含 ${q} 的报点`
+      : (onlyNew
+        ? '没有符合条件的新目标报点；取消「只看新目标」可查看全部报点'
+        : '当前没有报点');
     el.content.innerHTML = `<div class="empty">${esc(hint)}</div>`;
     return;
   }
@@ -318,6 +324,7 @@ function bind() {
   el.onlyNew.addEventListener('change', render);
   el.bandFilter.addEventListener('change', render);
   el.modeFilter.addEventListener('change', render);
+  el.callSearch.addEventListener('input', render);
   el.refreshBtn.addEventListener('click', async () => {
     try {
       state = await invoke('refresh');
@@ -328,13 +335,12 @@ function bind() {
     }
   });
   el.content.addEventListener('click', (event) => {
-    const eqsl = event.target.closest('[data-eqsl]');
-    if (eqsl) {
+    const link = event.target.closest('a.lookup-link');
+    if (link) {
       event.preventDefault();
-      openEqsl(eqsl.getAttribute('data-eqsl'));
+      openExternal(link.getAttribute('href'));
       return;
     }
-    if (event.target.closest('a.lookup-link')) return;
     const btn = event.target.closest('[data-khz]');
     if (!btn) return;
     const khz = Number(btn.getAttribute('data-khz'));

@@ -47,7 +47,8 @@ button:hover { background: var(--tx5dr-bg-hover, #3f3f46); }
 .tabs button.active { background: var(--tx5dr-primary, #3b82f6); border-color: var(--tx5dr-primary, #3b82f6); color: #fff; }
 .tabs button span { opacity: 0.8; font-family: var(--tx5dr-font-mono, ui-monospace, monospace); font-size: 11px; margin-left: 3px; }
 .chk { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--tx5dr-text-secondary, #a1a1aa); cursor: pointer; margin-left: auto; }
-select {
+select,
+input[type="search"] {
   font: inherit; font-size: 12px;
   background: var(--tx5dr-bg-content, #27272a);
   color: var(--tx5dr-text, #fafafa);
@@ -55,6 +56,8 @@ select {
   border-radius: var(--tx5dr-radius-sm, 6px);
   padding: 3px 6px;
 }
+input[type="search"] { width: 96px; }
+input[type="search"]::placeholder { color: var(--tx5dr-text-secondary, #a1a1aa); }
 
 main { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 5px; padding-right: 2px; }
 main::-webkit-scrollbar { width: 6px; }

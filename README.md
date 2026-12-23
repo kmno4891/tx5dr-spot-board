@@ -6,7 +6,8 @@ TX-5DR 的 DX 报点插件。把 DX Cluster、RBN 和 PSK Reporter 的报点收�
 
 - 未通 DXCC 页：只列日志里没出现过的实体，按最近报点时间排序，每个实体展开最多 6 条报点。
 - 全部报点页：显示所有报点，带「新 DXCC」「新波段」「已通」标记；可按波段、模式筛选，也可只显示新目标。模式筛选固定提供 CW / SSB / FT8 / FT4 / RTTY，再补上当前报点里出现的其他模式。
-- 每条报点右侧有 QRZ、HamQTH、Club Log、eQSL 链接，新窗口打开对应呼号页面，不影响当前电台频率。eQSL 需要走站点的 POST 查询，点按钮时提交隐藏表单。
+- 工具栏有呼号搜索框，按子串匹配（不区分大小写），与波段、模式、「只看新目标」叠加生效。
+- 每条报点右侧有 QRZ、HamQTH、Club Log、eQSL 链接，点击后通过 `window.tx5dr.openExternal` 交给系统浏览器打开，不影响当前电台频率。iframe 内普通 `target=_blank` 在 TX-5DR 里会被拦，所以不能靠默认跳转。
 - 点击报点行通过 `radioCommands.submit({ type: 'set-frequency' })` 切频，不改变工作模式。
 - 面板顶部和底部分别显示日志统计（QSO 数、已通 DXCC 数）和各报点源的连接状态。
 
