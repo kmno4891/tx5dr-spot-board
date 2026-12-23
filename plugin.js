@@ -267,11 +267,17 @@ function bandOfKhz(khz) {
     return '';
 }
 
+function normalizeMode(value) {
+    const v = String(value || '').trim().toUpperCase();
+    if (!v) return '';
+    if (v === 'PHONE' || v === 'USB' || v === 'LSB' || v === 'SSB') return 'SSB';
+    return v;
+}
+
 function inferMode(comment) {
     const m = MODE_RE.exec(String(comment || ''));
     if (!m) return '';
-    const v = m[1].toUpperCase();
-    return v === 'PHONE' ? 'SSB' : v;
+    return normalizeMode(m[1]);
 }
 
 function upsertSpot(raw) {
@@ -290,7 +296,7 @@ function upsertSpot(raw) {
         call,
         khz: Number.isFinite(khz) && khz > 0 ? khz : (prev?.khz || BAND_CENTER_KHZ[band] || 0),
         band,
-        mode: raw.mode || inferMode(raw.comment) || prev?.mode || '',
+        mode: normalizeMode(raw.mode) || inferMode(raw.comment) || prev?.mode || '',
         comment: String(raw.comment || '').trim().slice(0, 80),
         spotter: String(raw.spotter || '').trim().slice(0, 24),
         source: raw.source || 'cluster',
@@ -880,7 +886,7 @@ function handlePskrPublish(topic, payloadBuf) {
         call: txCall,
         khz,
         band,
-        mode: (data.md && String(data.md).toUpperCase()) || mode,
+        mode: normalizeMode(data.md) || normalizeMode(mode),
         comment: `heard by ${rxCall}`.slice(0, 80),
         spotter: rxCall,
         source: 'pskr',
@@ -969,7 +975,7 @@ function buildState() {
 export default {
     apiVersion: 2,
     name: PLUGIN_NAME,
-    version: '1.0.1',
+    version: '1.0.2',
     minPluginApiVersion: '2.6.0',
     type: 'utility',
     instanceScope: 'global',

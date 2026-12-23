@@ -5,8 +5,9 @@ TX-5DR 的 DX 报点插件。把 DX Cluster、RBN 和 PSK Reporter 的报点收�
 ## 功能
 
 - 未通 DXCC 页：只列日志里没出现过的实体，按最近报点时间排序，每个实体展开最多 6 条报点。
-- 全部报点页：显示所有报点，带「新 DXCC」「新波段」「已通」标记；可按波段、模式筛选，也可只显示新目标。
-- 点击任意报点行通过 `radioCommands.submit({ type: 'set-frequency' })` 切频，不改变工作模式。
+- 全部报点页：显示所有报点，带「新 DXCC」「新波段」「已通」标记；可按波段、模式筛选，也可只显示新目标。模式筛选固定提供 CW / SSB / FT8 / FT4 / RTTY，再补上当前报点里出现的其他模式。
+- 每条报点右侧有 QRZ 和 HamQTH 链接，新窗口打开对应呼号页面，不影响当前电台频率。
+- 点击报点行通过 `radioCommands.submit({ type: 'set-frequency' })` 切频，不改变工作模式。
 - 面板顶部和底部分别显示日志统计（QSO 数、已通 DXCC 数）和各报点源的连接状态。
 
 ## 数据源
@@ -17,7 +18,7 @@ TX-5DR 的 DX 报点插件。把 DX Cluster、RBN 和 PSK Reporter 的报点收�
 | RBN | `telnet.reversebeacon.net:7000`（CW）、`:7001`（数字） | 两条连接同时保持，登录名用本台呼号 |
 | PSK Reporter | `mqtt.pskreporter.info:1883` | 匿名 MQTT 3.1.1。订阅两类主题：`pskr/filter/v2/+/+/+/<本台呼号>/#`（本台收到的信号），以及附近网格作为接收方的报点。默认 300 km 内约 154 条主题 |
 
-PSK Reporter 的报点频率取自 MQTT 负载里的 `f` 字段；没有该字段时退回波段中心频率。模式优先取负载里的大写模式名，其次是主题里的模式段。
+PSK Reporter 的报点频率取自 MQTT 负载里的 `f` 字段；没有该字段时退回波段中心频率。模式优先取负载里的模式名，其次是主题里的模式段。`PHONE`、`USB`、`LSB` 统一归到 `SSB`。
 
 ## 未通判定
 

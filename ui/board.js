@@ -139,7 +139,7 @@ function renderBandOptions() {
 
 function renderModeOptions() {
   if (!state) return;
-  const set = new Set();
+  const set = new Set(['CW', 'SSB', 'FT8', 'FT4', 'RTTY']);
   for (const s of state.spots) if (s.mode) set.add(String(s.mode).toUpperCase());
   const order = ['CW', 'SSB', 'FT8', 'FT4', 'RTTY', 'PSK', 'PSK31', 'PSK63', 'AM', 'FM'];
   const modes = [...set].sort((a, b) => {
@@ -155,6 +155,12 @@ function renderModeOptions() {
   if (modes.includes(current)) el.modeFilter.value = current;
 }
 
+function lookupLinks(call) {
+  const c = encodeURIComponent(call);
+  return `<a class="lookup-link" href="https://www.qrz.com/db/${c}" target="_blank" rel="noopener noreferrer" title="QRZ 查询 ${esc(call)}">QRZ</a>`
+    + `<a class="lookup-link" href="https://www.hamqth.com/${c}" target="_blank" rel="noopener noreferrer" title="HamQTH 查询 ${esc(call)}">HamQTH</a>`;
+}
+
 function qsyRowHtml(s) {
   const badge = s.newDxcc
     ? '<span class="badge new-dxcc">新 DXCC</span>'
@@ -166,13 +172,14 @@ function qsyRowHtml(s) {
   const src = `<span class="src-tag">${esc(srcLabel(s.source))}</span>`;
   const mode = s.mode ? ` ${esc(s.mode)}` : '';
   const hits = s.hits > 1 ? ` ×${s.hits}` : '';
-  return `<button class="flat-row" data-khz="${esc(s.khz)}" title="点击 QSY 到 ${esc(fmtFreq(s.khz))}｜${esc(s.nameEn || '')}">
+  return `<div class="flat-row" role="button" tabindex="0" data-khz="${esc(s.khz)}" title="点击 QSY 到 ${esc(fmtFreq(s.khz))}｜${esc(s.nameEn || '')}">
     <span class="call">${esc(s.call)}</span>
     <span class="freq">${esc(fmtFreq(s.khz))}</span>
     <span class="band">${esc(s.band)}${mode}</span>
     <span>${badge}</span>
     <span class="ent">${flag} ${esc(name)}${hits} · ${src} · ${esc(fmtAge(s.at))}</span>
-  </button>`;
+    <span class="lookup">${lookupLinks(s.call)}</span>
+  </div>`;
 }
 
 function renderTargets() {
@@ -196,13 +203,14 @@ function renderTargets() {
     return;
   }
   const html = targets.map((t) => {
-    const spotRows = t.spots.map((s) => `<button class="spot-row" data-khz="${esc(s.khz)}" title="点击 QSY 到 ${esc(fmtFreq(s.khz))}">
+    const spotRows = t.spots.map((s) => `<div class="spot-row" role="button" tabindex="0" data-khz="${esc(s.khz)}" title="点击 QSY 到 ${esc(fmtFreq(s.khz))}">
       <span class="call">${esc(s.call)}</span>
       <span class="freq">${esc(fmtFreq(s.khz))}</span>
       <span class="band">${esc(s.band)}</span>
       <span class="mode">${esc(s.mode || '—')}</span>
       <span class="meta">${esc(srcLabel(s.source))} · ${esc(fmtAge(s.at))}</span>
-    </button>`).join('');
+      <span class="lookup">${lookupLinks(s.call)}</span>
+    </div>`).join('');
     return `<section class="target-card">
       <div class="target-head">
         <span class="flag">${t.flag || '🌐'}</span>
@@ -303,6 +311,7 @@ function bind() {
     }
   });
   el.content.addEventListener('click', (event) => {
+    if (event.target.closest('a.lookup-link')) return;
     const btn = event.target.closest('[data-khz]');
     if (!btn) return;
     const khz = Number(btn.getAttribute('data-khz'));

@@ -80,7 +80,7 @@ main::-webkit-scrollbar-thumb { background: var(--tx5dr-border, #3f3f46); border
 .spot-list { display: flex; flex-direction: column; gap: 2px; }
 .spot-row {
   display: grid;
-  grid-template-columns: minmax(64px, 92px) minmax(56px, 78px) minmax(32px, 44px) minmax(36px, 52px) 1fr;
+  grid-template-columns: minmax(64px, 92px) minmax(56px, 78px) minmax(32px, 44px) minmax(36px, 52px) 1fr auto;
   gap: 5px; align-items: center;
   width: 100%; text-align: left;
   padding: 3px 6px;
@@ -99,7 +99,7 @@ main::-webkit-scrollbar-thumb { background: var(--tx5dr-border, #3f3f46); border
 
 .flat-row {
   display: grid;
-  grid-template-columns: minmax(48px, 62px) minmax(70px, 96px) minmax(56px, 80px) minmax(30px, 40px) 1fr;
+  grid-template-columns: minmax(48px, 62px) minmax(70px, 96px) minmax(56px, 80px) minmax(30px, 40px) 1fr auto;
   gap: 5px; align-items: center;
   width: 100%; text-align: left;
   padding: 4px 7px;
@@ -113,6 +113,15 @@ main::-webkit-scrollbar-thumb { background: var(--tx5dr-border, #3f3f46); border
 .flat-row .call { font-weight: 600; font-family: var(--tx5dr-font-mono, ui-monospace, monospace); }
 .flat-row .freq { font-family: var(--tx5dr-font-mono, ui-monospace, monospace); white-space: nowrap; }
 .flat-row .ent { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--tx5dr-text-secondary, #a1a1aa); }
+.lookup { display: inline-flex; gap: 3px; justify-content: flex-end; }
+.lookup-link {
+  font-size: 10px; line-height: 1.4;
+  color: var(--tx5dr-text-secondary, #a1a1aa);
+  border: 1px solid var(--tx5dr-border, #3f3f46);
+  border-radius: 4px; padding: 0 4px;
+  text-decoration: none; white-space: nowrap;
+}
+.lookup-link:hover { color: var(--tx5dr-text, #fafafa); background: var(--tx5dr-bg-hover, #3f3f46); }
 .badge { display: inline-block; font-size: 10px; padding: 1px 5px; border-radius: 999px; white-space: nowrap; }
 .badge.new-dxcc { background: #f59e0b26; color: #fbbf24; border: 1px solid #f59e0b66; }
 .badge.new-band { background: #38bdf826; color: #7dd3fc; border: 1px solid #38bdf866; }
