@@ -158,7 +158,24 @@ function renderModeOptions() {
 function lookupLinks(call) {
   const c = encodeURIComponent(call);
   return `<a class="lookup-link" href="https://www.qrz.com/db/${c}" target="_blank" rel="noopener noreferrer" title="QRZ 查询 ${esc(call)}">QRZ</a>`
-    + `<a class="lookup-link" href="https://www.hamqth.com/${c}" target="_blank" rel="noopener noreferrer" title="HamQTH 查询 ${esc(call)}">HamQTH</a>`;
+    + `<a class="lookup-link" href="https://www.hamqth.com/${c}" target="_blank" rel="noopener noreferrer" title="HamQTH 查询 ${esc(call)}">HamQTH</a>`
+    + `<a class="lookup-link" href="https://clublog.org/logsearch/${c}" target="_blank" rel="noopener noreferrer" title="Club Log 查询 ${esc(call)}">ClubLog</a>`
+    + `<a class="lookup-link" href="https://www.eqsl.cc/qslcard/Index.cfm" data-eqsl="${esc(call)}" title="eQSL 查询 ${esc(call)}">eQSL</a>`;
+}
+
+function openEqsl(call) {
+  const form = document.createElement('form');
+  form.method = 'POST';
+  form.action = 'https://www.eqsl.cc/Member.cfm';
+  form.target = '_blank';
+  const input = document.createElement('input');
+  input.type = 'hidden';
+  input.name = 'Callsign';
+  input.value = call;
+  form.appendChild(input);
+  document.body.appendChild(form);
+  form.submit();
+  form.remove();
 }
 
 function qsyRowHtml(s) {
@@ -311,6 +328,12 @@ function bind() {
     }
   });
   el.content.addEventListener('click', (event) => {
+    const eqsl = event.target.closest('[data-eqsl]');
+    if (eqsl) {
+      event.preventDefault();
+      openEqsl(eqsl.getAttribute('data-eqsl'));
+      return;
+    }
     if (event.target.closest('a.lookup-link')) return;
     const btn = event.target.closest('[data-khz]');
     if (!btn) return;

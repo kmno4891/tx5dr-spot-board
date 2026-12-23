@@ -113,9 +113,9 @@ main::-webkit-scrollbar-thumb { background: var(--tx5dr-border, #3f3f46); border
 .flat-row .call { font-weight: 600; font-family: var(--tx5dr-font-mono, ui-monospace, monospace); }
 .flat-row .freq { font-family: var(--tx5dr-font-mono, ui-monospace, monospace); white-space: nowrap; }
 .flat-row .ent { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--tx5dr-text-secondary, #a1a1aa); }
-.lookup { display: inline-flex; gap: 3px; justify-content: flex-end; }
+.lookup { display: inline-flex; gap: 2px; justify-content: flex-end; flex-wrap: wrap; }
 .lookup-link {
-  font-size: 10px; line-height: 1.4;
+  font-size: 9.5px; line-height: 1.45;
   color: var(--tx5dr-text-secondary, #a1a1aa);
   border: 1px solid var(--tx5dr-border, #3f3f46);
   border-radius: 4px; padding: 0 4px;
