@@ -12,6 +12,9 @@ header { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .title { font-weight: 600; letter-spacing: 0.02em; white-space: nowrap; }
 .sub { color: var(--tx5dr-text-secondary, #a1a1aa); font-family: var(--tx5dr-font-mono, ui-monospace, monospace); font-size: 11px; font-weight: 400; margin-left: 4px; }
 .summary { display: flex; gap: 4px; flex-wrap: wrap; margin-left: auto; }
+.refresh-meta { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--tx5dr-text-secondary, #a1a1aa); white-space: nowrap; }
+.refresh-meta select { font-size: 11px; padding: 2px 4px; }
+#refreshTimer { min-width: 58px; text-align: right; font-family: var(--tx5dr-font-mono, ui-monospace, monospace); }
 .chip {
   border: 1px solid var(--tx5dr-border, #3f3f46);
   background: var(--tx5dr-bg-content, #27272a);

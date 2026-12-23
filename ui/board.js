@@ -17,6 +17,8 @@ const el = {
   modeFilter: $('modeFilter'),
   callSearch: $('callSearch'),
   refreshBtn: $('refreshBtn'),
+  refreshTimer: $('refreshTimer'),
+  refreshInterval: $('refreshInterval'),
   toast: $('toast'),
 };
 
@@ -28,6 +30,9 @@ let toastTimer = null;
 let busy = false;
 let lastOkAt = 0;
 let lastError = '';
+let refreshMs = 15000;
+let nextRefreshAt = Date.now() + refreshMs;
+let hoverPaused = false;
 
 function esc(value) {
   return String(value ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
@@ -269,12 +274,35 @@ function renderSpots() {
 
 function render() {
   if (!state) return;
+  const scrollTop = el.content.scrollTop;
   renderStatus();
   renderBandOptions();
   renderModeOptions();
   if (activeTab === 'targets') renderTargets();
   else renderSpots();
   renderFooter();
+  el.content.scrollTop = scrollTop;
+}
+
+function resetRefreshTimer() {
+  nextRefreshAt = Date.now() + refreshMs;
+}
+
+function tickRefresh() {
+  if (busy) {
+    el.refreshTimer.textContent = '刷新中…';
+    return;
+  }
+  if (hoverPaused) {
+    el.refreshTimer.textContent = '悬停暂停';
+    return;
+  }
+  const left = Math.max(0, Math.ceil((nextRefreshAt - Date.now()) / 1000));
+  el.refreshTimer.textContent = `${left}s 后刷新`;
+  if (Date.now() >= nextRefreshAt) {
+    resetRefreshTimer();
+    void poll();
+  }
 }
 
 async function poll() {
@@ -294,6 +322,7 @@ async function poll() {
     }
   } finally {
     busy = false;
+    resetRefreshTimer();
   }
 }
 
@@ -325,10 +354,22 @@ function bind() {
   el.bandFilter.addEventListener('change', render);
   el.modeFilter.addEventListener('change', render);
   el.callSearch.addEventListener('input', render);
+  el.refreshInterval.addEventListener('change', () => {
+    refreshMs = Math.max(3, Number(el.refreshInterval.value) || 15) * 1000;
+    resetRefreshTimer();
+    tickRefresh();
+  });
+  el.content.addEventListener('mouseenter', () => { hoverPaused = true; tickRefresh(); });
+  el.content.addEventListener('mouseleave', () => {
+    hoverPaused = false;
+    resetRefreshTimer();
+    tickRefresh();
+  });
   el.refreshBtn.addEventListener('click', async () => {
     try {
       state = await invoke('refresh');
       render();
+      resetRefreshTimer();
       toast('已刷新');
     } catch (error) {
       toast(`刷新失败：${error && error.message ? error.message : error}`, true);
@@ -350,4 +391,5 @@ function bind() {
 
 bind();
 void poll();
-setInterval(poll, 3000);
+tickRefresh();
+setInterval(tickRefresh, 1000);
