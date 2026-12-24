@@ -17,6 +17,33 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const PLUGIN_NAME = 'tx5dr-spot-board';
 const PAGE_ID = 'spot-board';
 const PANEL_GROUP = 'spot-board-panel';
+const TOGGLE_PAGE_ID = 'spot-toggle';
+const MAIN_PANEL = {
+    id: 'spot-board-panel',
+    title: 'DX 报点',
+    component: 'iframe',
+    pageId: PAGE_ID,
+    slot: 'main-right',
+    width: 'full',
+    icon: 'tower-broadcast',
+};
+const TOOLBAR_PANEL = {
+    id: 'spot-board-toolbar',
+    title: 'DX 报点',
+    component: 'iframe',
+    pageId: TOGGLE_PAGE_ID,
+    slot: 'radio-control-toolbar',
+    icon: 'tower-broadcast',
+    openMode: 'popover',
+    uiSize: 'sm',
+};
+let panelVisible = true;
+
+function applyPanelContributions(ctx, visible) {
+    if (!ctx?.ui?.setPanelContributions) return;
+    panelVisible = visible !== false;
+    ctx.ui.setPanelContributions(PANEL_GROUP, panelVisible ? [MAIN_PANEL, TOOLBAR_PANEL] : [TOOLBAR_PANEL]);
+}
 
 const DEFAULT_SETTINGS = {
     myCall: '',
@@ -975,7 +1002,7 @@ function buildState() {
 export default {
     apiVersion: 2,
     name: PLUGIN_NAME,
-    version: '1.0.7',
+    version: '1.0.8',
     minPluginApiVersion: '2.6.0',
     type: 'utility',
     instanceScope: 'global',
@@ -1005,6 +1032,12 @@ export default {
             entry: 'board.html',
             accessScope: 'operator',
             resourceBinding: 'none',
+        }, {
+            id: TOGGLE_PAGE_ID,
+            title: 'DX 报点',
+            entry: 'toggle.html',
+            accessScope: 'operator',
+            resourceBinding: 'none',
         }],
     },
     async onLoad(ctx) {
@@ -1015,15 +1048,7 @@ export default {
             log?.warn?.('[SpotBoard] 未设置本台呼号：集群、RBN 与日志判定不会启动，请到插件设置填写呼号与网格');
         }
         try {
-            ctx.ui.setPanelContributions(PANEL_GROUP, [{
-                id: 'spot-board-panel',
-                title: 'DX 报点',
-                component: 'iframe',
-                pageId: PAGE_ID,
-                slot: 'main-right',
-                width: 'full',
-                icon: 'tower-broadcast',
-            }]);
+            applyPanelContributions(ctx, true);
         } catch (error) {
             log?.warn?.('[SpotBoard] 面板注册失败：' + errText(error));
         }
@@ -1048,6 +1073,19 @@ export default {
                             await ctxRef.radioCommands.submit({ type: 'set-frequency', frequency: hz });
                             log?.info?.(`[SpotBoard] QSY ${khz} kHz`);
                             return { ok: true };
+                        }
+                        case 'hidePanel': {
+                            applyPanelContributions(ctxRef, false);
+                            log?.info?.('[SpotBoard] 已隐藏 DX 报点面板（工具栏图标可重新显示）');
+                            return { ok: true, visible: false };
+                        }
+                        case 'showPanel': {
+                            applyPanelContributions(ctxRef, true);
+                            log?.info?.('[SpotBoard] 已显示 DX 报点面板');
+                            return { ok: true, visible: true };
+                        }
+                        case 'panelState': {
+                            return { visible: panelVisible };
                         }
                         default:
                             throw new Error(`Unknown action: ${action}`);
