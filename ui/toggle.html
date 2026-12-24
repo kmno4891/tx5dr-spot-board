@@ -19,12 +19,13 @@
       border: none; border-radius: 6px; cursor: pointer;
     }
     button:hover { filter: brightness(1.1); }
+    button.off { background: var(--tx5dr-border, #3f3f46); color: var(--tx5dr-text, #fafafa); }
     button:disabled { opacity: 0.6; cursor: default; }
     .msg { margin-top: 6px; color: var(--tx5dr-text-secondary, #a1a1aa); min-height: 16px; }
   </style>
 </head>
 <body>
-  <button id="showBtn" type="button">显示 DX 报点面板</button>
+  <button id="toggleBtn" type="button">读取状态…</button>
   <div class="msg" id="msg"></div>
   <script src="toggle.js"></script>
 </body>
