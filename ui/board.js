@@ -17,6 +17,7 @@ const el = {
   modeFilter: $('modeFilter'),
   callSearch: $('callSearch'),
   refreshBtn: $('refreshBtn'),
+  hideBtn: $('hideBtn'),
   refreshTimer: $('refreshTimer'),
   refreshInterval: $('refreshInterval'),
   toast: $('toast'),
@@ -361,6 +362,13 @@ function bind() {
     refreshMs = Math.max(3, Number(el.refreshInterval.value) || 15) * 1000;
     resetRefreshTimer();
     tickRefresh();
+  });
+  el.hideBtn.addEventListener('click', async () => {
+    try {
+      await invoke('hidePanel');
+    } catch (error) {
+      toast(`隐藏失败：${error && error.message ? error.message : error}`, true);
+    }
   });
   el.content.addEventListener('mouseenter', () => { hoverPaused = true; tickRefresh(); });
   el.content.addEventListener('mouseleave', () => {
