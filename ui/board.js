@@ -161,12 +161,15 @@ function renderModeOptions() {
   if (modes.includes(current)) el.modeFilter.value = current;
 }
 
-function lookupLinks(call) {
+function lookupSelect(call) {
   const c = encodeURIComponent(call);
-  return `<a class="lookup-link" href="https://www.qrz.com/db/${c}" title="QRZ 查询 ${esc(call)}">QRZ</a>`
-    + `<a class="lookup-link" href="https://www.hamqth.com/${c}" title="HamQTH 查询 ${esc(call)}">HamQTH</a>`
-    + `<a class="lookup-link" href="https://clublog.org/logsearch/${c}" title="Club Log 查询 ${esc(call)}">ClubLog</a>`
-    + `<a class="lookup-link" href="https://www.eqsl.cc/Member.cfm?${c}" title="eQSL 查询 ${esc(call)}">eQSL</a>`;
+  return `<select class="lookup-select" title="查询 ${esc(call)}">
+    <option value="">查</option>
+    <option value="https://www.qrz.com/db/${c}">QRZ</option>
+    <option value="https://www.hamqth.com/${c}">HamQTH</option>
+    <option value="https://clublog.org/logsearch/${c}">Club Log</option>
+    <option value="https://www.eqsl.cc/Member.cfm?${c}">eQSL</option>
+  </select>`;
 }
 
 function openExternal(url) {
@@ -184,22 +187,22 @@ function callMatches(call, q) {
 
 function qsyRowHtml(s) {
   const badge = s.newDxcc
-    ? '<span class="badge new-dxcc">新 DXCC</span>'
+    ? '<span class="badge new-dxcc" title="新 DXCC">新</span>'
     : (s.newBand
-      ? '<span class="badge new-band">新波段</span>'
-      : (s.workedEver ? '<span class="badge worked">已通</span>' : '<span class="badge muted">DXCC?</span>'));
+      ? '<span class="badge new-band" title="新波段">新波</span>'
+      : (s.workedEver ? '<span class="badge worked" title="已通">已通</span>' : '<span class="badge muted" title="DXCC 未知">?</span>'));
   const flag = s.flag || '🌐';
   const name = s.nameZh || s.nameEn || '未知实体';
-  const src = `<span class="src-tag">${esc(srcLabel(s.source))}</span>`;
+  const src = srcLabel(s.source);
+  const age = fmtAge(s.at);
   const mode = s.mode ? ` ${esc(s.mode)}` : '';
   const hits = s.hits > 1 ? ` ×${s.hits}` : '';
   return `<div class="flat-row" role="button" tabindex="0" data-khz="${esc(s.khz)}" title="点击 QSY 到 ${esc(fmtFreq(s.khz))}｜${esc(s.nameEn || '')}">
     <span class="call">${esc(s.call)}</span>
     <span class="freq">${esc(fmtFreq(s.khz))}</span>
     <span class="band">${esc(s.band)}${mode}</span>
-    <span>${badge}</span>
-    <span class="ent">${flag} ${esc(name)}${hits} · ${src} · ${esc(fmtAge(s.at))}</span>
-    <span class="lookup">${lookupLinks(s.call)}</span>
+    <span class="ent" title="${esc(name)} · ${esc(src)} · ${esc(age)}">${badge} ${flag} ${esc(name)}${hits} <span class="meta-inline">· ${esc(src)} · ${esc(age)}</span></span>
+    ${lookupSelect(s.call)}
   </div>`;
 }
 
@@ -233,7 +236,7 @@ function renderTargets() {
       <span class="band">${esc(s.band)}</span>
       <span class="mode">${esc(s.mode || '—')}</span>
       <span class="meta">${esc(srcLabel(s.source))} · ${esc(fmtAge(s.at))}</span>
-      <span class="lookup">${lookupLinks(s.call)}</span>
+      ${lookupSelect(s.call)}
     </div>`).join('');
     return `<section class="target-card">
       <div class="target-head">
@@ -376,16 +379,17 @@ function bind() {
     }
   });
   el.content.addEventListener('click', (event) => {
-    const link = event.target.closest('a.lookup-link');
-    if (link) {
-      event.preventDefault();
-      openExternal(link.getAttribute('href'));
-      return;
-    }
+    if (event.target.closest('select')) return;
     const btn = event.target.closest('[data-khz]');
     if (!btn) return;
     const khz = Number(btn.getAttribute('data-khz'));
     void doQsy(khz);
+  });
+  el.content.addEventListener('change', (event) => {
+    const sel = event.target.closest('select.lookup-select');
+    if (!sel || !sel.value) return;
+    openExternal(sel.value);
+    sel.value = '';
   });
 }
 
