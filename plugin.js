@@ -25,7 +25,7 @@ const MAIN_PANEL = {
     pageId: PAGE_ID,
     slot: 'main-right',
     width: 'full',
-    icon: 'tower-broadcast',
+    icon: 'satellite-dish',
 };
 const TOOLBAR_PANEL = {
     id: 'spot-board-toolbar',
@@ -33,7 +33,7 @@ const TOOLBAR_PANEL = {
     component: 'iframe',
     pageId: TOGGLE_PAGE_ID,
     slot: 'radio-control-toolbar',
-    icon: 'tower-broadcast',
+    icon: 'satellite-dish',
     openMode: 'popover',
     uiSize: 'sm',
 };
@@ -1002,7 +1002,7 @@ function buildState() {
 export default {
     apiVersion: 2,
     name: PLUGIN_NAME,
-    version: '1.0.9',
+    version: '1.0.10',
     minPluginApiVersion: '2.6.0',
     type: 'utility',
     instanceScope: 'global',
