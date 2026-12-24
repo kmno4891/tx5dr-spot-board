@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DX 报点</title>
+  <style>
+    body {
+      margin: 0; padding: 10px;
+      font-family: var(--tx5dr-font, 'Inter', system-ui, sans-serif);
+      background: var(--tx5dr-bg, #18181b);
+      color: var(--tx5dr-text, #fafafa);
+      font-size: 12px;
+    }
+    button {
+      width: 100%; padding: 6px 10px;
+      font: inherit; font-size: 12px;
+      color: #fff; background: var(--tx5dr-primary, #3b82f6);
+      border: none; border-radius: 6px; cursor: pointer;
+    }
+    button:hover { filter: brightness(1.1); }
+    button:disabled { opacity: 0.6; cursor: default; }
+    .msg { margin-top: 6px; color: var(--tx5dr-text-secondary, #a1a1aa); min-height: 16px; }
+  </style>
+</head>
+<body>
+  <button id="showBtn" type="button">显示 DX 报点面板</button>
+  <div class="msg" id="msg"></div>
+  <script src="toggle.js"></script>
+</body>
+</html>
