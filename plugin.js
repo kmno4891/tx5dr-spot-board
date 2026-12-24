@@ -1002,7 +1002,7 @@ function buildState() {
 export default {
     apiVersion: 2,
     name: PLUGIN_NAME,
-    version: '1.0.8',
+    version: '1.0.9',
     minPluginApiVersion: '2.6.0',
     type: 'utility',
     instanceScope: 'global',
